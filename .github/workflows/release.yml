@@ -18,7 +18,7 @@ jobs:
   # The tag, Cargo.toml and the tests have to agree before anything is built.
   check:
     name: Check
-    runs-on: namespace-profile-nvmbr-md
+    runs-on: ${{ github.actor == 'kyledickey' && github.triggering_actor == 'kyledickey' && !github.event.pull_request.head.repo.fork && 'novmbr-md' || 'ubuntu-latest' }}
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -51,11 +51,11 @@ jobs:
           # Linux builds carry everything they need, so one file runs on
           # any distribution. Both are made on the same x86 machine.
           - target: x86_64-unknown-linux-musl
-            runner: namespace-profile-nvmbr-lg
+            runner: novmbr-lg
           - target: aarch64-unknown-linux-musl
-            runner: namespace-profile-nvmbr-lg
+            runner: novmbr-lg
           - target: armv7-unknown-linux-musleabihf
-            runner: namespace-profile-nvmbr-lg
+            runner: novmbr-lg
           # Mac programs have to be built on a Mac. The Intel one is
           # cross-built on the same Apple Silicon machine.
           - target: aarch64-apple-darwin
@@ -69,7 +69,7 @@ jobs:
             runner: windows-latest
           - target: aarch64-pc-windows-msvc
             runner: windows-latest
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ startsWith(matrix.runner, 'novmbr-') && !(github.actor == 'kyledickey' && github.triggering_actor == 'kyledickey' && !github.event.pull_request.head.repo.fork) && 'ubuntu-latest' || matrix.runner }}
     defaults:
       run:
         shell: bash
@@ -161,7 +161,7 @@ jobs:
   publish:
     name: Publish
     needs: [check, build, windows-install]
-    runs-on: namespace-profile-nvmbr-sm
+    runs-on: ${{ github.actor == 'kyledickey' && github.triggering_actor == 'kyledickey' && !github.event.pull_request.head.repo.fork && 'novmbr-sm' || 'ubuntu-latest' }}
     permissions:
       contents: write
     steps:

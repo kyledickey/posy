@@ -21,7 +21,7 @@ env:
 jobs:
   format:
     name: Format
-    runs-on: namespace-profile-nvmbr-sm
+    runs-on: ${{ github.actor == 'kyledickey' && github.triggering_actor == 'kyledickey' && !github.event.pull_request.head.repo.fork && 'novmbr-sm' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
@@ -31,7 +31,7 @@ jobs:
 
   lint:
     name: Clippy
-    runs-on: namespace-profile-nvmbr-md
+    runs-on: ${{ github.actor == 'kyledickey' && github.triggering_actor == 'kyledickey' && !github.event.pull_request.head.repo.fork && 'novmbr-md' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
@@ -47,10 +47,10 @@ jobs:
       matrix:
         include:
           - os: linux
-            runner: namespace-profile-nvmbr-md
+            runner: novmbr-md
           - os: windows
             runner: windows-latest
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ startsWith(matrix.runner, 'novmbr-') && !(github.actor == 'kyledickey' && github.triggering_actor == 'kyledickey' && !github.event.pull_request.head.repo.fork) && 'ubuntu-latest' || matrix.runner }}
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
@@ -66,10 +66,10 @@ jobs:
       matrix:
         include:
           - os: linux
-            runner: namespace-profile-nvmbr-md
+            runner: novmbr-md
           - os: windows
             runner: windows-latest
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ startsWith(matrix.runner, 'novmbr-') && !(github.actor == 'kyledickey' && github.triggering_actor == 'kyledickey' && !github.event.pull_request.head.repo.fork) && 'ubuntu-latest' || matrix.runner }}
     defaults:
       run:
         shell: bash
@@ -105,7 +105,7 @@ jobs:
 
   script:
     name: Install script
-    runs-on: namespace-profile-nvmbr-sm
+    runs-on: ${{ github.actor == 'kyledickey' && github.triggering_actor == 'kyledickey' && !github.event.pull_request.head.repo.fork && 'novmbr-sm' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v5
       - name: Check install.sh
